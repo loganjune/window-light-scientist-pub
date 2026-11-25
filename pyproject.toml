@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "window-light-scientist"
+version = "0.1.0"
+description = "A small, reproducible E(3)-equivariant molecular property predictor and web demo."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "numpy>=1.24,<3",
+  "torch>=2.4,<3",
+]
+
+[project.scripts]
+window-light-prepare = "window_light.data:main"
+window-light-train = "window_light.train:main"
+window-light-baseline = "window_light.geometric_baseline:main"
+window-light-mlp = "window_light.geometric_mlp:main"
+window-light-ensemble = "window_light.ensemble:main"
+window-light-dipole = "window_light.dipole_vector:main"
+window-light-serve = "window_light.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+window_light = ["web/*"]

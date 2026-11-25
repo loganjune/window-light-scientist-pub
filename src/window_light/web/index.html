@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="An inspectable E(3)-equivariant molecular property experiment." />
+    <title>Window Light Scientist</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Window Light Scientist home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>WINDOW LIGHT <strong>SCIENTIST</strong></span>
+      </a>
+      <span id="status" class="status">Checking model…</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">AN INSPECTABLE MOLECULAR AI</p>
+        <h1>Meet Molly.<br /><em>Then make her prove it.</em></h1>
+        <p class="lede">
+          Molly reads atoms and their 3D positions, predicts a molecular property,
+          and shows whether the answer survives a spin or a move.
+        </p>
+      </section>
+
+      <section class="workspace" aria-label="Molecule experiment">
+        <div class="viewer-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">HELD-OUT SAMPLE</p>
+              <select id="example-select" aria-label="Choose a held-out molecule"></select>
+            </div>
+            <button id="transform-button" class="secondary-button" type="button">Spin + move</button>
+          </div>
+          <canvas id="molecule-canvas" width="760" height="520" aria-label="Two-dimensional molecule projection"></canvas>
+          <div class="legend" aria-label="Element colors">
+            <span><i class="atom h"></i>H</span><span><i class="atom c"></i>C</span>
+            <span><i class="atom n"></i>N</span><span><i class="atom o"></i>O</span>
+            <span><i class="atom f"></i>F</span>
+          </div>
+        </div>
+
+        <aside class="result-card">
+          <p class="eyebrow">MOLLY'S ANSWER</p>
+          <div class="result-value"><span id="prediction">—</span><small id="unit">Debye</small></div>
+          <p id="active-model" class="model-label">Loading active model…</p>
+          <dl>
+            <div><dt>Reference answer</dt><dd id="truth">—</dd></div>
+            <div><dt>Prediction error</dt><dd id="sample-error">—</dd></div>
+            <div><dt>After spin + move</dt><dd id="invariance">Try it</dd></div>
+          </dl>
+          <p id="result-note" class="result-note">
+            This molecule was kept out of training. Molly has not seen its answer before.
+          </p>
+        </aside>
+      </section>
+
+      <section class="proof-section">
+        <div class="section-intro">
+          <p class="eyebrow">THE RECEIPTS</p>
+          <h2>Four checks, not one magic score.</h2>
+          <p>A useful scientific model should explain what it learned, what beat it, and where it can fail.</p>
+        </div>
+        <div class="proof-grid">
+          <article><span>01</span><h3>Real records</h3><p id="data-proof">Loading the dataset record…</p></article>
+          <article><span>02</span><h3>Unseen test</h3><p id="test-proof">Loading held-out accuracy…</p></article>
+          <article><span>03</span><h3>Simple rival</h3><p id="baseline-proof">Loading baseline comparison…</p></article>
+          <article><span>04</span><h3>Symmetry audit</h3><p id="symmetry-proof">Loading geometry check…</p></article>
+        </div>
+      </section>
+
+      <section class="explanation">
+        <p class="eyebrow">ELI5: WHAT IS HAPPENING?</p>
+        <div class="explanation-grid">
+          <h2>Molly measures the molecule.</h2>
+          <div>
+            <p>
+              Molly measures the neighborhood around every atom and assigns each atom a small internal charge. She
+              forces those charges to balance, then adds their 3D contributions into a dipole arrow. The displayed
+              answer is the arrow's length, so opposite contributions can cancel and the result cannot be negative.
+            </p>
+            <p>
+              The arrow turns when you rotate a molecule, while its length stays the same. The button above checks
+              that promise live. The checkpoint was chosen using validation records, measured once on a held-out
+              test, and checked again on 2,000 later records that were not used during development.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <strong>Research demonstration only.</strong>
+      Not validated for experiments, product safety, clinical use, or regulatory decisions.
+    </footer>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.DS_Store
+.pytest_cache/
+.mypy_cache/
+
+# Secrets and local configuration never belong in Git.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+secrets*.json
+
+# QM9 data and trained weights are intentionally rebuilt locally.
+data/*
+artifacts/*
+!data/.gitkeep
+!artifacts/.gitkeep
+*.pt
+*.pth
+*.ckpt
+*.npz
+*.tar.bz2
+
+# Local runs; reviewed weight-free evidence in reports/ is tracked.
+runs/
+outputs/
+*.log
