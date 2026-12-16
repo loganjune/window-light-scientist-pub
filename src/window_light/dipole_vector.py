@@ -15,7 +15,7 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from .ensemble import load_invariant_ensemble, predict_ensemble
+from .ensemble import element_count_baseline, load_invariant_ensemble, predict_ensemble
 from .geometric_baseline import metrics
 
 
@@ -248,6 +248,10 @@ def main() -> None:
             args.near_zero_threshold,
         )
         checkpoint["model_card"]["evaluation"]["post_selection_audit"] = post_selection_audit
+        evaluation = checkpoint["model_card"]["evaluation"]
+        if evaluation.get("element_count_baseline") is None:
+            split = source["split"]
+            evaluation["element_count_baseline"] = element_count_baseline(source, split == 0, split == 2)
         torch.save(checkpoint, args.output)
         args.model_card.parent.mkdir(parents=True, exist_ok=True)
         args.model_card.write_text(
@@ -389,9 +393,9 @@ def main() -> None:
     )
 
     ensemble_comparison = None
-    element_baseline = None
+    element_baseline = element_count_baseline(data, train, test)
     if args.ensemble.exists():
-        ensemble_members, ensemble_manifest = load_invariant_ensemble(args.ensemble)
+        ensemble_members, _ = load_invariant_ensemble(args.ensemble)
         ensemble_prediction = predict_ensemble(
             ensemble_members,
             data["atomic_numbers"],
@@ -410,7 +414,6 @@ def main() -> None:
                 data["targets"][test], ensemble_prediction[test], args.near_zero_threshold
             ),
         }
-        element_baseline = ensemble_manifest["model_card"]["evaluation"]["element_count_baseline"]
 
     post_selection_audit = None
     if args.audit_dataset:

@@ -1,12 +1,18 @@
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import torch
 
+from window_light.data import Molecule, save_dataset
 from window_light.dipole_vector import (
     DipoleVectorConfig,
     DipoleVectorModel,
     atomic_environment_features,
+    main,
 )
 
 
@@ -23,6 +29,30 @@ class DipoleVectorTests(unittest.TestCase):
         self.model = DipoleVectorModel(
             DipoleVectorConfig(input_dim=self.features.shape[-1], hidden_dim=16, layers=2, dropout=0.0)
         ).eval()
+
+    def test_fresh_training_reports_baseline_without_ensemble(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            dataset = root / "sample.npz"
+            card = root / "card.json"
+            molecules = [
+                Molecule(str(i), self.numbers[0, :4], self.positions[0, :4], i / 1000)
+                for i in range(20)
+            ]
+            save_dataset(molecules, dataset, "mu", seed=7)
+            args = [
+                "window-light-dipole", "--dataset", str(dataset), "--epochs", "1",
+                "--ensemble", str(root / "absent.json"), "--output", str(root / "model.pt"),
+                "--model-card", str(card),
+            ]
+            with patch("sys.argv", args):
+                main()
+            evaluation = json.loads(card.read_text())["evaluation"]
+            self.assertIsNone(evaluation["previous_ensemble"])
+            with np.load(dataset) as data:
+                train_mean = data["targets"][data["split"] == 0].mean()
+                expected = np.abs(data["targets"][data["split"] == 2] - train_mean).mean()
+            self.assertAlmostEqual(evaluation["element_count_baseline"]["mae"], expected)
 
     def test_atomic_environment_ignores_rotation_reflection_and_translation(self):
         angle = 0.63

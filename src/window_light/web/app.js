@@ -131,7 +131,9 @@ async function loadModelCard() {
   document.querySelector("#test-proof").textContent = audit
     ? `${card.dataset.splits.test} held-out: ${test.mae.toFixed(4)} MAE. Near-zero cases: ${nearZero.mae.toFixed(4)}. Then ${audit.records.toLocaleString()} later records: ${audit.mae.toFixed(4)}.`
     : `${card.dataset.splits.test} untouched examples. MAE: ${test.mae.toFixed(4)} ${card.target.unit}.`;
-  document.querySelector("#baseline-proof").textContent = `Atom-count MAE: ${baseline.mae.toFixed(4)}. The harder model must earn its complexity.`;
+  document.querySelector("#baseline-proof").textContent = Number.isFinite(baseline?.mae)
+    ? `Atom-count MAE: ${baseline.mae.toFixed(4)} ${card.target.unit} on the same held-out molecules.`
+    : "This run has no recorded atom-count comparison.";
   document.querySelector("#symmetry-proof").textContent = `Worst magnitude drift: ${symmetry.prediction_max_abs_error.toExponential(2)} after rotation, reflection and movement. Predicted dipoles cannot be negative.`;
 }
 
